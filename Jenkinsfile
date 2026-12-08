@@ -44,7 +44,7 @@ pipeline {
                 ]) {
                     sh '''
                         docker rm -f ${CONTAINER_NAME} || true
-                        docker run --name ${CONTAINER_NAME} --add-host=host.docker.internal:host-gateway -p 8080:80 -d ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
+                        docker run --name ${CONTAINER_NAME} --add-host=host.docker.internal:host-gateway -p 8081:8081 -d ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
                         docker ps
                     '''
                 }
