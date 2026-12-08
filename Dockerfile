@@ -1,17 +1,7 @@
-FROM python:3.11-slim
+FROM nginx:alpine
 
-# Set working directory
-WORKDIR /app
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# 1. Copy the requirements file first
-COPY requirements.txt .
+EXPOSE 80
 
-# 2. INSTALL the library inside the image
-RUN pip install --no-cache-dir -r requirements.txt
-
-# 3. Copy your application code
-COPY . .
-
-EXPOSE 5000
-
-CMD ["python", "hello.py"]
+CMD ["nginx", "-g", "daemon off;"]
