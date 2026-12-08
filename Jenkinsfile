@@ -37,13 +37,21 @@ pipeline {
 
         stage('Run Docker Container') {
             steps {
-                sh '''
-                    docker rm -f ${APP_NAME} || true
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub',
+                        usernameVariable: 'DOCKER_USERNAME',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        docker rm -f ${APP_NAME} || true
 
-                    docker run --name ${APP_NAME} -p 5000:5000 -d ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
+                        docker run --name ${APP_NAME} -p 5000:5000 -d ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
 
-                    docker ps
-                '''
+                        docker ps
+                    '''
+                }
             }
         }
     }
