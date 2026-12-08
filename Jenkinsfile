@@ -47,7 +47,7 @@ pipeline {
                     sh '''
                         docker rm -f ${APP_NAME} || true
 
-                        docker run --name ${APP_NAME} -p 5000:5000 -d ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
+                        docker run --name ${APP_NAME} -p 5001:5000 -d ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
 
                         docker ps
                     '''
