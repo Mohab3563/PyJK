@@ -1,17 +1,12 @@
-FROM python:3.11-slim
+FROM node:20-alpine
 
-# Set working directory
 WORKDIR /app
 
-# 1. Copy the requirements file first
-COPY requirements.txt .
+COPY package*.json ./
+RUN npm ci --only=production
 
-# 2. INSTALL the library inside the image
-RUN pip install --no-cache-dir -r requirements.txt
-
-# 3. Copy your application code
 COPY . .
 
-EXPOSE 5000
+EXPOSE 5001
 
-CMD ["python", "hello.py"]
+CMD ["node", "server.js"]
