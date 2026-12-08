@@ -1,9 +1,8 @@
-
 pipeline {
     agent any
 
     environment {
-        APP_NAME = 'web-app-nti'
+        APP_NAME = 'node-web-app'
     }
 
     stages {
@@ -31,7 +30,6 @@ pipeline {
                         docker tag ${APP_NAME}:${BUILD_NUMBER} ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
 
                         docker push ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
-
                     '''
                 }
             }
@@ -42,7 +40,7 @@ pipeline {
                 sh '''
                     docker rm -f ${APP_NAME} || true
 
-                    docker run --name ${APP_NAME} -p 5000:5000 -d ${APP_NAME}:${BUILD_NUMBER}
+                    docker run --name ${APP_NAME} -p 5000:5000 -d ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
 
                     docker ps
                 '''
