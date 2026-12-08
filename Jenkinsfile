@@ -1,13 +1,12 @@
-
 pipeline {
     agent any
 
     environment {
-        APP_NAME = 'web-app-nti'
+        APP_NAME = 'nginx-web-proxy'
+        CONTAINER_NAME = 'nginx-proxy'
     }
 
     stages {
-
         stage('Build Docker Image') {
             steps {
                 sh '''
@@ -27,11 +26,8 @@ pipeline {
                 ]) {
                     sh '''
                         echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-
                         docker tag ${APP_NAME}:${BUILD_NUMBER} ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
-
                         docker push ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
-
                     '''
                 }
             }
@@ -39,13 +35,19 @@ pipeline {
 
         stage('Run Docker Container') {
             steps {
-                sh '''
-                    docker rm -f ${APP_NAME} || true
-
-                    docker run --name ${APP_NAME} -p 5000:5000 -d ${APP_NAME}:${BUILD_NUMBER}
-
-                    docker ps
-                '''
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub',
+                        usernameVariable: 'DOCKER_USERNAME',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        docker rm -f ${CONTAINER_NAME} || true
+                        docker run --name ${CONTAINER_NAME} --add-host=host.docker.internal:host-gateway -p 8080:80 -d ${DOCKER_USERNAME}/${APP_NAME}:${BUILD_NUMBER}
+                        docker ps
+                    '''
+                }
             }
         }
     }
